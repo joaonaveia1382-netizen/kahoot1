@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kahoot - Ouvido Humano</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #46178f, #6c2bd9);
+  color: white;
+  margin: 0;
+  text-align: center;
+}
+.header {
+  background: #2a0a5e;
+  padding: 15px;
+  font-size: 26px;
+  font-weight: bold;
+}
+.container { padding: 20px; }
+.hidden { display: none; }/* MENU */ #menu h1 { font-size: 40px; } #startBtn { padding: 15px 30px; font-size: 20px; border: none; border-radius: 12px; cursor: pointer; background: #00c2ff; color: black; font-weight: bold; }
+
+/* QUIZ */ .question { font-size: 28px; margin-bottom: 30px; } .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; } .answers button { padding: 20px; font-size: 18px; border: none; border-radius: 12px; cursor: pointer; color: white; font-weight: bold; } .answers button:nth-child(1) { background: #e21b3c; } .answers button:nth-child(2) { background: #1368ce; } .answers button:nth-child(3) { background: #d89e00; } .answers button:nth-child(4) { background: #26890c; } .answers button:hover { transform: scale(1.05); } .correct { outline: 4px solid #00ffcc; } .wrong { opacity: 0.4; }
+
+#nextBtn { margin-top: 25px; padding: 12px 25px; font-size: 18px; border-radius: 10px; border: none; background: white; color: black; cursor: pointer; }
+
+#score { font-size: 26px; margin-top: 30px; } </style>
+
+</head>
+<body>
+<div class="header">Kahoot - Ouvido Humano</div><div class="container">  <!-- MENU -->  <div id="menu">
+    <h1>Quiz do Ouvido 👂</h1>
+    <p>Teste seus conhecimentos!</p>
+    <button id="startBtn">Começar</button>
+  </div>  <!-- QUIZ -->  <div id="quiz" class="hidden">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <button id="nextBtn">Próxima</button>
+  </div>  <!-- RESULTADO -->  <div id="score" class="hidden"></div></div><script>
+const questions = [
+  { q: "Qual estrutura recebe diretamente as ondas sonoras?", a: ["Tímpano", "Cóclea", "Nervo auditivo", "Canais semicirculares"], c: 0 },
+  { q: "O tímpano faz parte de qual região?", a: ["Ouvido externo", "Ouvido médio", "Ouvido interno", "Cérebro"], c: 1 },
+  { q: "Qual estrutura transforma vibrações em sinais elétricos?", a: ["Tímpano", "Cóclea", "Martelo", "Bigorna"], c: 1 },
+  { q: "Quais são os ossículos do ouvido médio?", a: ["Martelo, bigorna e estribo", "Cóclea e tímpano", "Nervos e células", "Canal e pele"], c: 0 },
+  { q: "Qual parte transmite sinais para o cérebro?", a: ["Tímpano", "Cóclea", "Nervo auditivo", "Canal auditivo"], c: 2 },
+  { q: "Qual é a função principal do ouvido interno?", a: ["Equilíbrio e audição", "Respiração", "Digestão", "Visão"], c: 0 },
+  { q: "Onde fica o canal auditivo?", a: ["Ouvido externo", "Ouvido médio", "Ouvido interno", "Pulmão"], c: 0 },
+  { q: "Qual estrutura vibra ao receber o som?", a: ["Cóclea", "Tímpano", "Nervo", "Cérebro"], c: 1 },
+  { q: "O estribo pertence a qual parte do ouvido?", a: ["Ouvido externo", "Ouvido médio", "Ouvido interno", "Nariz"], c: 1 },
+  { q: "Quais estruturas ajudam no equilíbrio?", a: ["Cóclea", "Canais semicirculares", "Tímpano", "Canal auditivo"], c: 1 },
+  { q: "Qual estrutura conduz o som até o tímpano?", a: ["Canal auditivo", "Cóclea", "Nervo auditivo", "Estribo"], c: 0 },
+  { q: "Qual estrutura amplifica o som no ouvido médio?", a: ["Ossículos", "Cóclea", "Cérebro", "Nervo"], c: 0 },
+  { q: "Onde estão as células ciliadas responsáveis pela audição?", a: ["Tímpano", "Ouvido externo", "Cóclea", "Canal auditivo"], c: 2 },
+  { q: "Qual é a menor estrutura óssea do corpo humano?", a: ["Martelo", "Bigorna", "Estribo", "Cóclea"], c: 2 },
+  { q: "Qual parte do ouvido está relacionada ao equilíbrio?", a: ["Cóclea", "Canais semicirculares", "Tímpano", "Martelo"], c: 1 }
+];
+
+let current = 0;
+let score = 0;
+
+const menu = document.getElementById("menu");
+const quiz = document.getElementById("quiz");
+const scoreEl = document.getElementById("score");
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+
+// COMEÇAR
+startBtn.onclick = () => {
+  menu.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  loadQuestion();
+};
+
+function loadQuestion() {
+  answersEl.innerHTML = "";
+  let q = questions[current];
+  questionEl.textContent = q.q;
+
+  q.a.forEach((answer, index) => {
+    let btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = () => selectAnswer(index);
+    answersEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(index) {
+  const buttons = answersEl.children;
+  for (let i = 0; i < buttons.length; i++) {
+    if (i === questions[current].c) {
+      buttons[i].classList.add("correct");
+    } else {
+      buttons[i].classList.add("wrong");
+    }
+    buttons[i].disabled = true;
+  }
+
+  if (index === questions[current].c) score++;
+}
+
+nextBtn.onclick = () => {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    quiz.classList.add("hidden");
+    scoreEl.classList.remove("hidden");
+    scoreEl.textContent = `Você acertou ${score} de ${questions.length}`;
+  }
+};
+</script></body>
+</html>
